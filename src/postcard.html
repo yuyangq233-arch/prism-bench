@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:">
+<title>光笺</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<canvas id="dust" aria-hidden="true"></canvas>
+<header>
+  <span class="brand">
+    <svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2">
+      <path d="M16 2 30 16 16 30 2 16Z M16 2 Q5 16 16 30 M16 2Q27 16 16 30 M2 16 Q16 11 30 16 M2 16Q16 21 30 16"/>
+    </svg>光笺
+  </span>
+  <div class="buttons">
+    <button id="toggle" aria-pressed="false">查看相位片</button>
+    <button id="fullscreen" aria-label="全屏"><svg width="16" height="16" fill="none" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.35"><path d="M7 2H2v5m11-5h5v5M2 13v5h5m6 0h5v-5"/></svg></button>
+  </div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="dial" aria-hidden="true"></canvas>
+    <canvas id="picture" width="768" height="768" aria-label="光强重建画面"></canvas>
+    <canvas id="noise" aria-label="相位片灰度图" hidden></canvas>
+    <button id="interact" aria-label="点按切换焦面，左右滑动调焦"></button>
+  </div>
+</main>
+<footer>
+  <h1 id="title"></h1>
+  <div id="controls">
+    <div class="rack">
+      <button id="run" aria-label="播放扫焦"><svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><path d="M5 2.7v14.6L17 10Z"/></svg></button>
+      <button id="left" aria-label="对焦到左端">A</button>
+      <input type="range" id="focus" min="-1000" max="1000" step="1" value="-1000" aria-label="离焦">
+      <button id="right" aria-label="对焦到右端">B</button>
+      <output id="distance"></output>
+    </div>
+    <p id="caption">拖动滑块寻找另一个焦面</p>
+  </div>
+  <div id="info" hidden><p id="maskInfo"></p><button id="download">保存相位片 PNG</button></div>
+</footer>
+<script>/* SCRIPT */</script>
+</body>
+</html>

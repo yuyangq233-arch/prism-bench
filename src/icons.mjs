@@ -1,0 +1,70 @@
+const glyphs={
+  holo:'<path d="M6 4v16M10 6v12M14 7v10M2 2v20M18 5v14m4-17v20"/><path d="M2 5q10 9 20 0M2 19q10-9 20 0" stroke-width="1"/>',
+  eraser:'<path d="m3 14 11-11 7 7-11 11H8zM7 10l7 7m-3 4h10"/>',
+  cursor:'<path d="m4.5 3.5 16 9.2-7 1.2-3.2 6.6z"/>',
+  light:'<path d="M7 7h2v10H7M4 8v8M12 8l8-3m-8 7h9m-9 4 8 3"/>',
+  prism:'<path d="M2 19 12 3l10 16H2Zm8-9 5 9"/>',
+  lens:'<path d="M12 2C5.5 7 5.5 17 12 22c6.5-5 6.5-15 0-20ZM2 12h3m14 0h3"/>',
+  drop:'<circle cx="12" cy="12" r="9"/><path d="M6.5 11a5.7 5.7 0 0 1 4.5-4.5"/>',
+  block:'<path d="M8 2 21 8l-5 14L3 16zM6.5 14.5 10 5"/>',
+  mirror:'<path d="m4 20 16-16M8.5 19.5v-4M13 15v-4m4.5-.5v-4M4 4l6 6M5 10h5V5"/>',
+  arc:'<path d="M9 2Q23 12 9 22M3 6l11 6-11 6M6 8l1 3M6 8l-3 1"/>',
+  splitter:'<path d="M5 19 19 5M2 12h10v-10m-3 3 3-3 3 3m-1 7h8l-3-3m3 3-3 3"/>',
+  filter:'<path d="M9 3h5v18H9zM2 8h4m-4 4h4m-4 4h4m11-4h5"/>',
+  grating:'<path d="M9 3v18m3-18v18M2 12h4m9-4 6-4m-6 8h7m-7 4 6 4"/>',
+  stop:'<path d="M8 3h7v18H8zM8 9l7-5m-7 9 7-5m-7 9 7-5m-7 9 7-5"/>',
+  poly:'<path d="m4 9 6-5m4 1 5 4m1 4-3 6m-4 1H8m-3-2-2-5"/><circle cx="3" cy="11" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="11" r="2"/><circle cx="16" cy="20" r="2"/><circle cx="6" cy="20" r="2"/>',
+  sensor:'<path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12H3zM8 21h8m-4-4v4M6 12l3-3 3 3 3-5 3 4"/>',
+  more:'<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><path d="M14 17.5h7M17.5 14v7"/>',
+  plus:'<path d="M5 12h14m-7-7v14"/>',
+  minus:'<path d="M5 12h14"/>',
+  gallery:'<rect x="3" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/>',
+  field:'<path d="m3 7 18 5-18 5m0-5h10M6 4l15 8-15 8"/>',
+  probe:'<circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6M6.7 11l3-3 3 3"/>',
+  pulse:'<path d="M1 12h5l3-8 5 16 3-8h6"/>',
+  undo:'<path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12h-3"/>',
+  redo:'<path d="m16 4 5 5-5 5m5-5H10a6 6 0 0 0 0 12h3"/>',
+  save:'<path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 0v6h9V3M7 21v-8h10v8"/>',
+  folder:'<path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18"/>',
+  export:'<path d="M12 3v12m-5-5 5 5 5-5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>',
+  open:'<path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>',
+  duplicate:'<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2M14.5 11v7M11 14.5h7"/>',
+  delete:'<path d="M3 6h18M9 6V3h6v3m-10 0 1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+  unlock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0m-4 7v3"/>',
+  eye:'<path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/>',
+  hide:'<path d="m3 3 18 18M4 8l-2 4q5 8 13 6M8 6q8-4 14 6l-3 4m-9-6q-3 5 4 4"/>',
+  focus:'<path d="M9 3H4a1 1 0 0 0-1 1v5m12-6h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5m6 0h5a1 1 0 0 0 1-1v-5"/>',
+  fit:'<path d="M8 3H3v5m18 0V3h-5M3 16v5h5m8 0h5v-5"/><rect x="7" y="7" width="10" height="10" rx="1.4"/>',
+  grid:'<g fill="currentColor" stroke="none">'+[4,12,20].flatMap(x=>[4,12,20].map(y=>`<circle cx="${x}" cy="${y}" r="1.65"/>`)).join('')+'</g>',
+  magnet:'<path d="M3 4h6v9a3 3 0 0 0 6 0V4h6v9a9 9 0 0 1-18 0ZM3 8h6m6 0h6"/>',
+  chevron:'<path d="m6 9 6 6 6-6"/>',
+  back:'<path d="m15 5-7 7 7 7"/>',
+  right:'<path d="m9 5 7 7-7 7"/>',
+  close:'<path d="m5 5 14 14m0-14L5 19"/>',
+  play:'<path d="M6 4v16l14-8z" fill="currentColor"/>',
+  pause:'<path d="M7 5v14m10-14v14" stroke-width="4"/>',
+  check:'<path d="m4 12 5 5L20 6"/>',
+  reset:'<path d="m3 4 1 6h6M4 10a8.6 8.6 0 1 1 .4 6"/>',
+  sliders:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/>',
+  layers:'<path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5m-20 4 10 5 10-5"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3.1 3.1 0 1 1 4.1 3c-.9.4-1.1.8-1.1 2m0 3h.01"/>',
+  align:'<circle cx="12" cy="12" r="7.3"/><circle cx="12" cy="12" r="2.1"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+  pen:'<path d="m4 15-1 6 6-1L21 8l-5-5zM13 6l5 5"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 4-4 3 3 5-6 5 5"/>',
+  film:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4m10 0h4M3 15h4m10 0h4"/>',
+  camera:'<path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="4"/>',
+  rename:'<path d="M4 5h5m6 0h5m-8-2v18M8 3h8M8 21h8M4 5v14h5m6 0h5V5"/>',
+  line:'<path d="M2 16h4l4-7 4 5 4-9h4"/>',
+  cross:'<circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/>'
+};
+export function icon(name,size=18) {
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${glyphs[name]||''}</svg>`;
+}
+export function escapeHTML(value){
+  return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+}
+export function button(action,label,glyph,opts={}) {
+  const {show=false,size=18,cls='',attr=''}=opts;
+  return `<button type="button" class="${cls} ${show?'txt-btn':'icon-btn'}" data-action="${action}" aria-label="${escapeHTML(label)}" ${show?'':'data-tip="'+escapeHTML(label)+'"'} ${attr}>${icon(glyph,size)}${show?'<span>'+escapeHTML(label)+'</span>':''}</button>`;
+}

@@ -1,0 +1,13 @@
+{
+  "name": "prism-bench",
+  "version": "1.0.0",
+  "description": "折光台 · 离线二维光谱光路编辑器",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm run build && npm test"
+  },
+  "engines": { "node": ">=20" }
+}

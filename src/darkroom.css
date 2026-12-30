@@ -1,0 +1,154 @@
+body.in-holo main{display:none}
+body.in-holo #gallery svg:first-child{display:none}
+body.in-holo #gallery svg:last-child{transform:rotate(90deg);order:-1}
+#darkroom{
+  --wing:clamp(244px,20vw,324px);
+  display:grid;grid-template-columns:var(--wing) minmax(0,1fr) var(--wing);
+  height:calc(100% - var(--bar));min-height:0;
+}
+.holo-panel{min-height:0;overflow:auto;background:var(--surface);scrollbar-width:thin;scrollbar-color:#353a42 transparent}
+.target-panel{border-right:1px solid var(--border)}
+.phase-panel{border-left:1px solid var(--border)}
+.holo-panel .section{padding:17px 20px}
+.holo-panel .icon-btn{height:29px;width:29px;color:#aab6c7}
+.holo-panel h3{font-size:14px}
+.holo-panel .line-row+.line-row{margin-top:12px}
+.holo-panel .check-row{margin-top:12px}
+.holo-panel select{font-size:12px;height:29px}
+#targetSelect{margin:10px 0 13px}
+#targetSelect button.active:first-child{background:#223a37;color:var(--mint)}
+#targetSelect button.active:last-child{background:#332c41;color:#ceb5ff}
+.ink-frame{position:relative;border-radius:11px;background:#000;overflow:hidden;outline:1px solid #3b414d;aspect-ratio:1;margin-top:13px}
+#ink{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.stamp-row,.drawing-tools,#stampForm,.phase-download,.holo-commands,.holo-expose,.swatches,.focus-strip,.holo-top,.holo-readout{display:flex;align-items:center;gap:8px}
+.drawing-tools{gap:5px;margin:10px 0 19px}
+.drawing-tools input[type=range]{flex:1;margin:0 6px}
+.drawing-tools button.active{color:var(--mint)}
+.stamp-row{gap:10px}
+.stamp-row button{flex:1;min-width:0;padding:6px;background:#11141b;border:1px solid #303640;overflow:hidden}
+.stamp-row button:hover{background:#233237;border-color:#497269}
+.stamp-row canvas{display:block;width:100%;max-width:66px;filter:brightness(.9);opacity:.9;mix-blend-mode:screen}
+#stampForm{margin:16px 0 0}
+#stampText{width:0;flex:1;height:35px;padding:0 12px;font-size:15px}
+#stampForm .txt-btn{height:35px}
+.holo-panel .note{margin-top:14px}
+#maskFilename{word-break:break-all}
+.focal-lab{
+  position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0;
+  background:radial-gradient(ellipse at 50% 45%,#08171b 0%,#050910 75%);
+}
+.holo-top{justify-content:space-between;padding:12px 18px 0 22px}
+.holo-top .status{color:#a9b6c6;font-size:12px}
+.holo-commands{gap:5px}
+.narrow-wave{display:none}
+.holo-window{display:grid;place-items:center;position:relative;overflow:hidden;padding:16px 24px;container-type:size}
+#displayBox{
+  width:min(100cqw,100cqh);height:min(100cqw,100cqh);position:relative;isolation:isolate;
+  border:1px solid #aacfe114;box-shadow:0 14px 64px #0004;overflow:visible
+}
+#imagePlane{display:block;width:100%;height:100%;background:#04070b}
+#displayBox i{position:absolute;width:14px;height:14px;border-color:#abccdf80;border-style:solid}
+#displayBox i:nth-of-type(1){top:-1px;left:-1px;border-width:1px 0 0 1px}
+#displayBox i:nth-of-type(2){top:-1px;right:-1px;border-width:1px 1px 0 0}
+#displayBox i:nth-of-type(3){bottom:-1px;left:-1px;border-width:0 0 1px 1px}
+#displayBox i:nth-of-type(4){bottom:-1px;right:-1px;border-width:0 1px 1px 0}
+#noWave{display:grid;place-items:center;position:absolute;inset:0;pointer-events:none;font-size:14px;color:#a5bbca;text-align:center;padding:20px}
+.focal-console{
+  width:min(86%,535px);padding:12px 15px 14px;justify-self:center;margin:5px auto 24px;
+  background:#151a2299;border:1px solid #242b35;border-radius:14px
+}
+.holo-readout{justify-content:space-between;font-size:12px;color:#98a6b8;padding:0 3px 8px}
+#focusName{color:#ced9e7}
+#focusNumber{color:#c5d5ea;font:13px var(--mono);min-width:47px;display:inline-block;text-align:right}
+.focus-strip{gap:10px}
+.focus-strip button{width:30px;height:30px}
+.focal-jump{font:13px var(--mono);flex-shrink:0}
+.focal-jump[data-wave=left]{color:#a1eed9}.focal-jump[data-wave=right]{color:#c3aff3}
+#defocus{margin:0;flex:1;--track:linear-gradient(90deg,#79e7cc,#70989e 37%,#6b7897 65%,#b19de4)}
+.phase-box{display:grid;place-items:center;margin:13px auto;width:100%;background:#0b0e13;border:1px solid #373a44;border-radius:9px;overflow:hidden}
+#phaseMap{display:block;image-rendering:pixelated;width:clamp(120px,19.2vh,231px);max-width:100%;aspect-ratio:1}
+.phase-download{gap:8px}
+.phase-download .txt-btn{flex:1;font-size:12px;padding:0 9px;gap:6px;height:32px;min-width:0}
+.phase-download button:last-child{flex:1.65}
+#loss{display:block;width:100%;height:61px;margin:10px 0 2px}
+.solve-params .data-list{border-top:1px solid var(--border);margin-top:14px;padding-top:13px}
+.solve-params .txt-btn{font-size:12px;height:31px;margin-top:8px}
+.swatches{gap:9px}
+.swatches button{
+  width:17px;height:17px;background:var(--swatch);border-radius:50%;position:relative;
+  border:1px solid #ffffff4a
+}
+.swatches button:hover,.swatches button.active{background:var(--swatch)}
+.swatches button.active{outline:1px solid #e4efff;outline-offset:3px}
+.holo-expose{font-size:13px;color:var(--light);margin-top:15px;gap:20px}
+.holo-expose input[type=range]{flex:1;margin:0}
+.wave-choice{display:grid;gap:10px}
+.wave-choice button{
+  justify-content:flex-start;text-align:left;padding:14px 17px;gap:15px;color:var(--mint);background:#222831;border:1px solid #323943
+}
+.wave-choice button:hover{border-color:#5b8d84}
+.wave-choice b{display:block;font-size:14px;color:var(--text);font-weight:500}
+.wave-choice small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.card-output{border:1px solid #385955;background:#1b2b2c;padding:15px;border-radius:10px;margin-bottom:17px}
+.card-output h3{display:flex;align-items:center;justify-content:space-between}
+.card-output h3 small{font:12px var(--mono);color:var(--mint)}
+.card-output>div{display:flex;gap:9px;margin-top:13px}
+.card-output #cardTitle{background:#101c1e;font-size:13px;padding:7px 10px}
+.card-output #cardSave{flex-shrink:0}
+.card-output .note{color:#a6c1bd}
+body.holo-clean .top,body.holo-clean .holo-panel,body.holo-clean .focal-console,body.holo-clean .holo-top .status,body.holo-clean .narrow-wave{display:none}
+body.holo-clean #darkroom{display:block;height:100%}
+body.holo-clean .holo-top{position:absolute;z-index:5;right:0;top:0;opacity:.42}
+body.holo-clean .focal-lab{display:block;height:100%;background:#03070c}
+body.holo-clean .holo-window{height:100%;padding:0}
+body.holo-clean #displayBox,body.holo-clean #displayBox i{border:none;box-shadow:none}
+@media(min-height:900px) and (min-width:1100px){
+  dialog:has(.gallery-grid){max-height:94dvh}
+  .gallery-grid .preset canvas{max-height:16vh}
+}
+@media(max-height:850px){
+  .holo-panel .section{padding:13px 17px}
+  #phaseMap{width:clamp(105px,16vh,152px)}
+  #loss{height:43px}
+  .phase-box{margin-block:10px}
+  .holo-panel .line-row+.line-row,.holo-expose,.holo-panel .check-row{margin-top:9px}
+  .solve-params .data-list{margin-top:9px;padding-top:10px}
+  .focal-console{margin-bottom:17px}
+  .stamp-row canvas{max-width:48px}
+}
+@media(max-width:1190px){
+  .modes button{min-width:67px}
+  .top-left{gap:5px}
+  .holo-panel .section{padding-inline:16px}
+}
+@media(max-width:1000px){
+  .modes button{min-width:62px}
+  .holo-panel .section{padding-inline:14px}
+}
+@media(max-width:950px){
+  #darkroom{grid-template-columns:minmax(0,1fr)}
+  .narrow-wave{display:flex}
+  .holo-panel{display:none;position:fixed;top:var(--bar);width:min(318px,85vw);height:calc(100% - var(--bar));z-index:7;box-shadow:0 0 55px #000a}
+  .target-panel{left:0}
+  .phase-panel{right:0}
+  .show-input .target-panel,.show-params .phase-panel{display:block}
+  .holo-commands .txt-btn{padding:0 9px;background:#20252e;height:32px;font-size:12px}
+  .holo-commands .txt-btn svg{width:14px}
+  #darkroom:not(.show-params) .phase-panel{right:auto;left:0}
+}
+@media(max-width:720px){
+  .modes button{min-width:36px}
+  .holo-top{padding:9px 10px 0 14px}
+  .holo-top .status{font-size:11px}
+  .holo-window{padding-inline:12px}
+  .focal-console{width:92%;margin-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .focus-strip{gap:6px}
+}
+@media(max-width:490px){
+  .modes button{min-width:31px}
+  .top-left{overflow:hidden}
+  .gallery-trigger{padding:0;gap:2px}
+  .gallery-trigger span{font-size:12px}
+  .holo-top .status{max-width:40%}
+  .holo-commands .txt-btn{padding:0 7px}
+}
