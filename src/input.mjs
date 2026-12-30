@@ -261,7 +261,7 @@ function keyboard(st) {
       if(key==='arrowup'||key==='arrowdown')o.y=clamp(o.y+(key==='arrowup'?-d:d),0,HEIGHT);
       st.adjustObject();
     }
-    else if(['1','2','3','4'].includes(key))st.setMode(['field','probe','pulse','holo'][+key-1]);
+    else if(['1','2','3','4','5','6'].includes(key))st.setMode(['field','probe','pulse','holo','wave','inverse'][+key-1]);
     else {
       const entry=Object.entries(shortcuts).find(([,code])=>key===code.toLowerCase());
       if(entry)st.setTool(entry[0]);else return;
@@ -322,6 +322,7 @@ export function connectInput(st){
     if(el.id==='pulseSpeed')st.pulse.rate=+el.value;
     if(el.id==='pulseTime')st.modeBar();
     if(el.dataset.check==='reflections')st.modify(()=>{st.scene.reflections=el.checked;});
+    if(el.dataset.check==='soft' && st.object)st.modify(()=>{st.object.soft=el.checked;});
     if(el.dataset.check==='through' && st.object)st.modify(()=>{st.object.through=el.checked;});
   });
   $('#root').addEventListener('focusout',e=>{

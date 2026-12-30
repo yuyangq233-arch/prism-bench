@@ -6,7 +6,7 @@ export const $$=s=>Array.from(document.querySelectorAll(s));
 
 export const shortcuts={select:'V',light:'L',prism:'P',lens:'F',mirror:'M',splitter:'B',sensor:'D',poly:'G'};
 export const toolLabels={select:'选择',light:'光源',prism:'棱镜',lens:'透镜',mirror:'反射镜',splitter:'分光镜',sensor:'探测屏',poly:'绘制',more:'更多'};
-export const extras=['drop','arc','block','filter','grating','stop'];
+export const extras=['drop','arc','block','filter','grating','stop','thin','slit','polarizer','retarder'];
 export const brandLogo=`<svg aria-hidden="true" width="38" height="36" viewBox="0 0 42 40" fill="none">
   <defs><linearGradient id="crystal" x1="5" y1="31" x2="35" y2="13" gradientUnits="userSpaceOnUse">
     <stop stop-color="#96ffdf"/><stop offset=".56" stop-color="#f4ffff"/><stop offset="1" stop-color="#99c9ff"/>
@@ -35,7 +35,7 @@ export function installShell(){
       </button>
     </div>
     <nav class="modes" aria-label="观察模式">
-      ${[['field','光场'],['probe','追迹'],['pulse','脉冲'],['holo','全息']].map(([id,text])=>`<button type="button" data-mode="${id}" aria-label="${text}">${icon(id,18)}<span>${text}</span></button>`).join('')}
+      ${[['field','光场'],['probe','追迹'],['pulse','脉冲'],['holo','全息'],['wave','波动'],['inverse','逆向']].map(([id,text])=>`<button type="button" data-mode="${id}" aria-label="${text}">${icon(id,18)}<span>${text}</span></button>`).join('')}
     </nav>
     <div class="top-right">
       ${button('undo','撤销  ·  Ctrl Z','undo',{cls:'history-btn'})}
@@ -53,7 +53,7 @@ export function installShell(){
       ${button('help','操作帮助  ·  ?','help',{size:20,cls:'help-btn'})}
     </nav>
     <section id="viewport" aria-label="光路编辑画布">
-      <div id="table"><canvas id="bench"></canvas><div id="light"></div></div>
+      <div id="table"><canvas id="bench"></canvas><div id="light"></div><canvas id="fieldMap" aria-label="波场强度图" hidden></canvas></div>
       <canvas id="overlay" tabindex="0" aria-label="拖动元件，滚轮缩放，按住空格平移"></canvas>
       <div class="corner-info">
         <div class="status"><i></i><span id="status"></span></div>
@@ -76,6 +76,8 @@ export function installShell(){
         ${button('snap','吸附到网格  ·  S','magnet',{size:17})}
       </div>
       <div id="modebar" hidden></div>
+      <div id="waveAccess" hidden></div>
+      <div id="mobileSection"><div>截面光强<b id="mobilePower"></b></div><canvas id="mobileGraph" aria-label="截面光强曲线"></canvas></div>
       <div class="stage-help">拖动元件 · 滚轮缩放 · 空格平移</div>
       <div id="empty" hidden><span>点亮第一束光</span><button class="txt-btn primary" data-tool="light">${icon('light')}放置光源</button></div>
     </section>

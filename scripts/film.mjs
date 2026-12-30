@@ -3,7 +3,7 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {bundle,root} from './bundle.mjs';
-const code=bundle(['geometry','optics','tracer','scenes','render','art','grid','wave','illuminate','holo-art']);
+const code=bundle(['geometry','jones','optics','tracer','scenes','render','art','grid','wave','illuminate','holo-art']);
 function film(){
   const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
   canvas.width=1600;canvas.height=1000;

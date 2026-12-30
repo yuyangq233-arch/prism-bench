@@ -84,7 +84,28 @@ export class FourierGrid {
     }
     this.transform(re,im);
   }
-  reconstruct(mask,z=0) {
+  reconstruct(mask,z=0,eye=null) {
+    if(eye!==null){
+      if(!Number.isFinite(eye)||Math.abs(eye)>1||mask.length!==this.length)throw new Error('观察孔径参数错误');
+      // A movable, softly edged sub-pupil gives defocused features actual
+      // depth-dependent parallax. No target pixels take part in this view.
+      const {n,length}=this, re=new Float32Array(length),im=new Float32Array(length);
+      let area=0;
+      for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+        const i=x+y*n,dx=(2*x+1-n)/n-eye*.45,dy=(2*y+1-n)/n;
+        const q=Math.min(1,Math.max(0,(.55-Math.hypot(dx,dy))/.075));
+        if(!q)continue;
+        const weight=q*q*(3-2*q);
+        const angle=PI2*(z*this.radial[i]+mask[i]/256);
+        re[i]=weight*Math.cos(angle);im[i]=weight*Math.sin(angle);area+=weight*weight;
+      }
+      this.transform(re,im);
+      const intensity=this.intensity(re,im);
+      // Match exposure to the unobstructed pupil so changing the viewing
+      // direction does not create a brightness cue.
+      for(let j=0;j<intensity.length;j++)intensity[j]*=length/area;
+      return intensity;
+    }
     const re=new Float32Array(this.length),im=new Float32Array(this.length);
     this.forward(mask,this.quadratic(z),re,im);
     return this.intensity(re,im);
@@ -109,3 +130,34 @@ export class FourierGrid {
   }
 }
 export const focalStep=n=>n*5/128;
+export const MAX_PLANES=6;
+export const planeName=i=>'ABCDEF'[i];
+export function planePositions(count,depths=null){
+  if(!Number.isInteger(count)||count<1||count>MAX_PLANES)throw new Error('请选择 1 至 6 个目标焦面');
+  if(depths==null)return Array.from({length:count},(_,i)=>count===1?0:Math.round((2*i/(count-1)-1)*1000)/1000);
+  if(!Array.isArray(depths)||depths.length!==count||count===1&&depths[0]!==0||
+    depths.some((z,i)=>!Number.isFinite(z)||z< -1||z>1||i&&z-depths[i-1]<.099999))
+    throw new Error('焦面应按深度递增排列，间隔至少为全程的 5%');
+  return depths.slice();
+}
+export function focusIndex(depths,z){return depths.findIndex(d=>Math.abs(d-z)<.00051);}
+export function followPlane(depths,z){
+  if(depths.length===1)return 0;
+  return depths.find(d=>d>z+.00051)??depths[0];
+}
+// Equal time per subject, continuous cosine interpolation between stops.
+// t=0 to 1 traverses the whole stack, t=1 to 2 travels back.
+export function focalSweep(depths,t){
+  const u=((t%2)+2)%2,p=u<=1?u:2-u;
+  if(depths.length===1)return (-Math.cos(Math.PI*p))**3;
+  const q=p*(depths.length-1),i=Math.min(depths.length-2,Math.floor(q));
+  const s=Math.min(1,Math.max(0,(q-i-.085)/.83));
+  return depths[i]+(depths[i+1]-depths[i])*(.5-.5*Math.cos(Math.PI*s));
+}
+export function sweepStart(depths,z){
+  if(depths.length===1)return Math.acos(-Math.cbrt(z))/Math.PI;
+  const next=depths.findIndex(d=>d>=z);
+  if(next<=0)return next===0?0:1;
+  const u=(z-depths[next-1])/(depths[next]-depths[next-1]);
+  return (next-1+.085+.83*Math.acos(Math.max(-1,Math.min(1,1-2*u)))/Math.PI)/(depths.length-1);
+}

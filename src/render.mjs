@@ -230,7 +230,7 @@ class WebGLLight {
 class SoftwareLight {
   constructor(canvas) {
     this.canvas=canvas;
-    this.ctx=canvas.getContext('2d',{alpha:false});
+    this.ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
     this.hardware=false;
   }
   resize(w,h) {

@@ -34,36 +34,64 @@ function outputCanvas(width) {
 }
 export function renderPNG(scene,width,options,progress,signal) {
   return new Promise((resolve,reject)=>{
-    const out=outputCanvas(width);
-    let finished=false;
+    let renderer=null,out=null,finished=false;
+    const release=()=>{
+      renderer?.dispose();renderer=null;
+      if(out){out.width=out.height=1;out=null;}
+    };
     const stop=()=>{
-      renderer.dispose();
+      finished=true;release();
       signal.removeEventListener('abort',abort);
-      out.width=out.height=1;
     };
-    const fail=err=>{
-      if(finished)return;
-      finished=true;stop();reject(err);
-    };
+    const fail=err=>{if(!finished){stop();reject(err);}};
     const abort=()=>fail(new DOMException('已取消','AbortError'));
-    const renderer=new BeamEngine({exporting:true,software:location.hash==='#cpu',
-      warning:(text,fatal)=>{if(fatal)fail(new Error(text));},
-      update:e=>{
+    // The composited backdrop is always opaque and brighter than zero, even
+    // in black-background mode. A reset GL context can otherwise yield an
+    // all-transparent file without a failed encodeCanvas() promise.
+    function verifyFrame(ctx){
+      if(ctx.isContextLost?.()||renderer.renderer.gl?.isContextLost())return false;
+      for(const [x,y] of [[2,2],[width/2,out.height/2],[width-3,out.height-3]]){
+        const p=ctx.getImageData(x,y,1,1).data;
+        if(p[3]===255&&(p[0]||p[1]||p[2]))return true;
+      }
+      return false;
+    }
+    function render(software){
+      if(finished)return;
+      let encoding=false;
+      const retry=error=>{
         if(finished)return;
-        progress(.9*Math.min(1,e.samples/e.target));
-        if(e.done) {
-          try {
-            compose(out.getContext('2d'),scene,e.renderer.canvas,e.sensors,options);
-            encodeCanvas(out,'image/png').then(blob=>{
-              if(finished)return;
-              finished=true;stop();progress(1);resolve(blob);
-            },fail);
-          }catch(error){fail(error);}
-        }
-      }});
+        if(software){fail(error);return;}
+        release();render(true);
+      };
+      try{
+        renderer=new BeamEngine({exporting:true,software,
+          warning:(text,fatal)=>{if(fatal)fail(new Error(text));},
+          update:e=>{
+            if(finished||encoding||e!==renderer)return;
+            progress(.9*Math.min(1,e.samples/e.target));
+            if(!e.done)return;
+            encoding=true;
+            try{
+              // Keep the large final composite in system memory. The GL pass
+              // already owns a full-resolution HDR texture plus a bloom pyramid.
+              out=outputCanvas(width);
+              const ctx=out.getContext('2d',{willReadFrequently:true});
+              compose(ctx,scene,e.renderer.canvas,e.sensors,options);
+              if(!verifyFrame(ctx))throw new Error('导出画布已被重置，请降低导出尺寸');
+              encodeCanvas(out,'image/png').then(blob=>{
+                if(finished||e!==renderer)return;
+                if(!verifyFrame(ctx)){retry(new Error('图像写入时画布已被重置'));return;}
+                stop();progress(1);resolve(blob);
+              }).catch(retry);
+            }catch(error){retry(error);}
+          }});
+        renderer.resize(width);renderer.reset(scene,2);
+      }catch(error){retry(error);}
+    }
     if(signal.aborted)return abort();
     signal.addEventListener('abort',abort);
-    try{renderer.resize(width);renderer.reset(scene,2);}catch(error){fail(error);}
+    render(location.hash==='#cpu');
   });
 }
 

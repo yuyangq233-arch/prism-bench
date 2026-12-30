@@ -1,5 +1,7 @@
 import { WIDTH, HEIGHT, RAD, clamp, contains, compileGeometry, intersect } from './geometry.mjs';
 
+import { plateMatrix, passPlate, slitOpen, softAperture } from './jones.mjs';
+
 export const MIN_NM=390, MAX_NM=720, BANDS=111, SPOTS=192, STRIDE=9;
 // Estimate the end of a visible pulse using a power-weighted path-length
 // percentile. Very faint, high-order Fresnel branches should not add idle time.
@@ -83,6 +85,11 @@ export function mediumIndex(media,mask,nm) {
 }
 export function compileScene(scene) {
   const geo=compileGeometry(scene.objects);
+  for(const f of geo.surfaces)if(f.o.type==='polarizer'||f.o.type==='retarder')f.plate=plateMatrix(f.o);
+  for(const light of geo.lights){
+    const a=(light.o.pol||0)*RAD;
+    light.eu=Math.cos(a);light.ev=Math.sin(a);
+  }
   return {...geo,depth:scene.depth,reflections:scene.reflections, serial:0};
 }
 export function newSensors(geo) {
@@ -110,7 +117,7 @@ function register(hit,record,nm,power,cr,cg,cb) {
 function makeRun(geo,buffer,probe=false) {
   return {geo,buffer,probe,offset:0,segments:probe?[]:null,
     energy:0,escaped:0,absorbed:0,truncated:0,sensors:newSensors(geo),
-    hit:{},stack:new Float64Array(32)};
+    vector:new Float64Array(4),hit:{},stack:new Float64Array(32)};
 }
 
 // One photon packet. Branch explicitly at the first two boundaries, then use
@@ -118,7 +125,9 @@ function makeRun(geo,buffer,probe=false) {
 // Diameters are finite. Optical path length advances by distance * current n.
 function emit(run,light,aperture,divergence,nm,key) {
   const {geo,buffer,hit,stack,probe}=run;
-  const {o,c,s}=light, da=divergence*o.fan*RAD, offset=aperture*o.size;
+  const {o,c,s}=light, da=divergence*o.fan*RAD, offset=(o.soft&&!probe?softAperture(aperture):aperture)*o.size;
+  const vector=run.vector;
+  vector[0]=light.eu;vector[1]=0;vector[2]=light.ev;vector[3]=0;
   let x=o.x-s*offset,y=o.y+c*offset,dx=Math.cos(o.angle*RAD+da),dy=Math.sin(o.angle*RAD+da);
   let power=o.power/100, mask=mediumMask(geo.media,x+dx*1e-6,y+dy*1e-6);
   let opl=0, depth=0,sp=0,splits=0;
@@ -153,7 +162,22 @@ function emit(run,light,aperture,divergence,nm,key) {
         if (target.through) continue;
         run.absorbed+=power;power=0;break;
       }
-      if (type==='stop') {run.absorbed+=power;power=0;break;}
+      if (type==='thin'){
+        const u=dx*f.nx+dy*f.ny,v=dy*f.nx-dx*f.ny;
+        const m=v/Math.abs(u)-(hit.u-.5)*target.size/target.focal;
+        const scale=1/Math.hypot(1,m),sign=Math.sign(u);
+        dx=(sign*f.nx-m*f.ny)*scale;dy=(sign*f.ny+m*f.nx)*scale;
+        continue;
+      }
+      if(f.plate){
+        const fraction=passPlate(f.plate,vector),p=power*clamp(fraction,0,1);
+        run.absorbed+=power-p;power=p;
+        if(fraction>1e-16)for(let k=0;k<4;k++)vector[k]/=Math.sqrt(fraction);
+        if(probe)event.transmission=fraction;
+        continue;
+      }
+      if(type==='slit' && slitOpen(target,(hit.u-.5)*target.size))continue;
+      if (type==='stop'||type==='slit') {run.absorbed+=power;power=0;break;}
       if (type==='filter') {
         const p=power*passband(target,nm);
         run.absorbed+=power-p;power=p;
@@ -214,6 +238,7 @@ function emit(run,light,aperture,divergence,nm,key) {
         else if (reflect<1 && splits<2 && reflect*power>0.0015) {
           stack[sp++]=x; stack[sp++]=y; stack[sp++]=rx; stack[sp++]=ry;
           stack[sp++]=power*reflect;stack[sp++]=mask;stack[sp++]=depth;stack[sp++]=opl;
+          for(let k=0;k<4;k++)stack[sp++]=vector[k];
           power*=1-reflect;
           splits++;
         } else if (reflect<1) {
@@ -226,6 +251,7 @@ function emit(run,light,aperture,divergence,nm,key) {
     }
     run.truncated+=power;
     if(!sp) break;
+    for(let k=3;k>=0;k--)vector[k]=stack[--sp];
     opl=stack[--sp];depth=stack[--sp];mask=stack[--sp];power=stack[--sp];
     dy=stack[--sp];dx=stack[--sp];y=stack[--sp];x=stack[--sp];
   }

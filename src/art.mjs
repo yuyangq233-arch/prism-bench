@@ -144,7 +144,40 @@ export function drawInstrument(ctx,o,reading) {
   if(isGlass(o.type)) glass(ctx,o);
   else if (o.type==='light') lamp(ctx,o);
   else if (o.type==='sensor') sensorScreen(ctx,o,reading);
-  else if (o.type==='mirror'||o.type==='arc') {
+  else if (o.type==='thin'){
+    const stroke=linear(ctx,0,-h,0,h,[[0,'#95fbeb'],[.55,'#82c9fc'],[1,'#aeaaf9']]);
+    ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(0,-h);ctx.quadraticCurveTo(31,0,0,h);ctx.quadraticCurveTo(-31,0,0,-h);
+    ctx.fillStyle='rgba(136,215,245,.14)';ctx.fill();
+    ctx.strokeStyle=stroke;ctx.lineWidth=2.2;ctx.stroke();
+    linePath(ctx,0,-h,0,h,stroke,1.4);
+    for(const d of [-1,1]){
+      pathThrough(ctx,[[-10,d*(h-14)],[0,d*h],[10,d*(h-14)]]);ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke();
+    }
+  } else if(o.type==='slit'){
+    const segments=[];
+    let edge=-h;
+    for(let j=0;j<o.slits;j++){
+      const y=(j-(o.slits-1)/2)*o.pitch;
+      if(y-o.gap/2>edge)segments.push([edge,Math.min(h,y-o.gap/2)]);
+      edge=Math.max(edge,y+o.gap/2);
+      if(edge>=h)break;
+    }
+    if(edge<h)segments.push([edge,h]);
+    for(const [a,b] of segments)if(b>a){
+      ctx.fillStyle='#364355';ctx.fillRect(-6,a,12,b-a);
+      linePath(ctx,6,a,6,b,'#90a6bf',1.8);
+      linePath(ctx,-6,a,6,a,'#b5cbe0',1.8);linePath(ctx,-6,b,6,b,'#b5cbe0',1.8);
+    }
+  } else if(o.type==='polarizer'||o.type==='retarder'){
+    const col=o.type==='polarizer'?'#71d0fc':'#d1a0ff';
+    roundRect(ctx,-8,-h,16,o.size,4,col+'32',col,1.7);
+    for(let d=-h+7;d<h-6;d+=13)linePath(ctx,-6,d+4,6,d-4,col,1.15);
+    const y=-h+Math.min(27,h);
+    dot(ctx,0,y,15,'#141f2c',col,2);
+    const r=o.axis*RAD;
+    linePath(ctx,-10*Math.cos(r),y-10*Math.sin(r),10*Math.cos(r),y+10*Math.sin(r),col,3.5);
+  } else if (o.type==='mirror'||o.type==='arc') {
     const pts=contour(o,110);
     ctx.lineCap='round';
     pathThrough(ctx,pts);

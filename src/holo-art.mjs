@@ -83,7 +83,7 @@ export function canvasMask(canvas,n) {
   for(let i=0;i<result.length;i++)result[i]=data[4*i];
   return result;
 }
-export function historyChart(canvas,log) {
+export function historyChart(canvas,log,index=0) {
   if(!canvas)return;
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(w<4||!log?.length||!log[0].length)return;
@@ -97,8 +97,9 @@ export function historyChart(canvas,log) {
     ctx.beginPath();ctx.moveTo(0,5+i*(h-10)/2);ctx.lineTo(w,5+i*(h-10)/2);ctx.stroke();
   }
   log.forEach((series,k)=>{
-    const col=k?'#b99aff':'#86ebd2';
+    const col=['#86ebd2','#b99aff','#ffcc87','#8ec4fa','#f296af','#c3f38a'][k];
+    ctx.globalAlpha=log.length<3||index===k?1:.58;
     ctx.beginPath();series.forEach((o,j)=>ctx.lineTo(j*(w-3)/Math.max(1,series.length-1)+1.5,h-5-(o.similarity-lo)/(hi-lo)*(h-10)));
-    ctx.lineWidth=1.7;ctx.strokeStyle=col;ctx.stroke();
+    ctx.lineWidth=log.length>2&&index===k?2.4:1.6;ctx.strokeStyle=col;ctx.stroke();
   });
 }

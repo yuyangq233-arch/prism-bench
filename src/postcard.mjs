@@ -1,9 +1,12 @@
-import { FourierGrid, focalStep } from './grid.mjs';
+import { phaseWithStops } from './phase-file.mjs';
+import { FourierGrid, focalStep, planePositions, planeName, focusIndex, followPlane, focalSweep, sweepStart, PI2 } from './grid.mjs';
 import { illuminate, paintPhase, tints } from './illuminate.mjs';
 
 export function presentCard(data){
   const el=id=>document.getElementById(id);
   const grid=new FourierGrid(data.n),mask=Uint8Array.from(atob(data.codes),ch=>ch.charCodeAt(0));
+  const depths=planePositions(data.depths?.length??(data.dual?2:1),data.depths);
+  let eye=data.eye??null;
   const hue=tints[data.tint]||tints.ice;
   const color='rgb('+hue.map(v=>Math.min(255,Math.round(110+123*v))).join(',')+')';
   const d=el('dial'),picture=el('picture'),canvas=el('dust');
@@ -23,10 +26,30 @@ export function presentCard(data){
   document.title=data.title+' · 光笺';
   el('title').textContent=data.title;
   el('maskInfo').textContent=data.n+' × '+data.n+'  ·  灰度 0 – 255 对应一圈相位';
-  if(!data.dual){
+  const stops=el('cardStops');
+  if(depths.length>=3){
+    stops.hidden=false;
+    depths.forEach((z,i)=>{
+      const b=document.createElement('button');b.textContent=planeName(i);
+      b.setAttribute('aria-label','对焦到 '+planeName(i));b.onclick=()=>transition(z);stops.append(b);
+    });
+  }
+  if(depths.length===1){
     el('left').textContent='−';el('right').textContent='+';
     el('caption').textContent='左右滑动观察离焦，点画面回到中心';
-  }else el('caption').textContent='点画面切换焦面，也可以左右滑动调焦';
+  }else {
+    el('right').textContent=planeName(depths.length-1);
+    el('caption').textContent=depths.length>2?'点画面依次对焦，或左右滑动穿过 '+depths.length+' 层景深':'点画面切换焦面，也可以左右滑动调焦';
+  }
+  function updateEye(){
+    el('eyeSlide').hidden=eye===null;
+    el('cardEye').value=(eye||0)*100;
+    el('viewEye').setAttribute('aria-pressed',String(eye!==null));
+    el('viewEye').textContent=eye===null?'移动视点':'全孔径';
+  }
+  el('viewEye').onclick=()=>{eye=eye===null?0:null;updateEye();set(position);};
+  el('cardEye').oninput=()=>{eye=+el('cardEye').value/100;set(position);};
+  updateEye();
   paintPhase(el('noise'),mask,data.n);
   function resize(){
     let seed=381;
@@ -75,7 +98,9 @@ export function presentCard(data){
     knob.style.setProperty('--pos',50+50*position+'%');
     el('distance').value=(z>=0?'+':'')+z.toFixed(2)+' λ';
     drawDial();
-    if(!reveal)illuminate(picture,grid.reconstruct(mask,z),data.n,data.tint,data.exposure,data.raw);
+    const selected=focusIndex(depths,position);
+    for(let j=0;j<stops.childElementCount;j++)stops.children[j].setAttribute('aria-pressed',String(selected===j));
+    if(!reveal)illuminate(picture,grid.reconstruct(mask,z,eye),data.n,data.tint,data.exposure,data.raw);
   }
   function set(v){position=limit(v);if(!pending)pending=requestAnimationFrame(paint);}
   const playShape=run.innerHTML;
@@ -98,15 +123,14 @@ export function presentCard(data){
     if(moving){stop();return;}
     stop();moving=true;run.setAttribute('aria-label','暂停');
     run.innerHTML='<svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><path d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg>';
-    const start=performance.now(),a=Math.acos(data.dual?-position/1.26:Math.cbrt(-position));
+    const start=performance.now(),a=sweepStart(depths,position);
     let previous=0;
     const step=t=>{
       if(!moving)return;
       frame=requestAnimationFrame(step);
       if(t-previous<38)return;
       previous=t;
-      const f=-Math.cos((t-start)*Math.PI/3400+a);
-      set(data.dual?limit(f*1.26):f**3);
+      set(focalSweep(depths,a+(t-start)/Math.max(3400,(depths.length-1)*1900)));
     };
     frame=requestAnimationFrame(step);
   }
@@ -114,15 +138,18 @@ export function presentCard(data){
     stop();reveal=!reveal;
     el('toggle').textContent=reveal?'返回光画':'查看相位片';
     el('toggle').setAttribute('aria-pressed',String(reveal));
+    el('viewEye').hidden=reveal;
     el('noise').hidden=el('info').hidden=!reveal;
     el('picture').hidden=el('controls').hidden=reveal;
     stage.style.cursor=reveal?'pointer':'ew-resize';
     paint();
   }
   knob.oninput=()=>{stop();set(+knob.value/1000);};
-  el('left').onclick=()=>transition(-1);el('right').onclick=()=>transition(1);
+  el('left').onclick=()=>transition(depths.length>1?depths[0]:-1);
+  el('right').onclick=()=>transition(depths.length>1?depths.at(-1):1);
   run.onclick=play;el('toggle').onclick=flip;
-  el('download').onclick=()=>el('noise').toBlob(blob=>{
+  el('download').onclick=()=>el('noise').toBlob(async blob=>{
+    blob=await phaseWithStops(blob,depths);
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);
     a.download='光笺-相位片.png';document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),5000);
@@ -140,17 +167,17 @@ export function presentCard(data){
   stage.onpointerup=e=>{
     if(!drag||drag.id!==e.pointerId)return;
     if(reveal)flip();
-    else if(!drag.moved)transition(data.dual?(position<=0?1:-1):0);
+    else if(!drag.moved)transition(followPlane(depths,position));
     drag=null;
   };
   stage.onpointercancel=()=>{drag=null;};
-  stage.addEventListener('click',e=>{if(e.detail===0){if(reveal)flip();else transition(data.dual?(position<=0?1:-1):0);}});
+  stage.addEventListener('click',e=>{if(e.detail===0){if(reveal)flip();else transition(followPlane(depths,position));}});
   window.addEventListener('keydown',e=>{
     if(e.key==='Escape' && reveal)flip();
     if(reveal)return;
     if(e.key===' '&&!e.target.matches('button')){e.preventDefault();play();}
-    if(e.key.toLowerCase()==='a')transition(-1);
-    if(e.key.toLowerCase()==='b')transition(1);
+    const at='abcdef'.indexOf(e.key.toLowerCase());
+    if(!e.ctrlKey&&!e.metaKey&&at>=0&&at<depths.length)transition(depths[at]);
     if(e.key==='0')transition(0);
   });
   if(!document.fullscreenEnabled)el('fullscreen').hidden=true;

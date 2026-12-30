@@ -1,7 +1,7 @@
 {
   "name": "prism-bench",
-  "version": "1.0.0",
-  "description": "折光台 · 离线二维光谱光路编辑器",
+  "version": "2.0.0",
+  "description": "折光台 · 离线光学工作室，支持逆向设计、偏振波动光学与多焦面计算全息",
   "type": "module",
   "private": true,
   "scripts": {

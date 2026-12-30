@@ -5,6 +5,9 @@ import { icon, button, escapeHTML } from './icons.mjs';
 import { $, $$ } from './shell.mjs';
 
 const sliders={
+  pol:['线偏振方向','°',1],phase:['初相位','°',1],tilt:['面外倾角','°',.1],z:['面外坐标','',.1],
+  axis:['透光轴','°',1],delay:['相位延迟','°',1],focal:['焦距','',1],
+  slits:['缝数','',1],pitch:['中心间距','',1],gap:['单缝宽度','',.5],
   angle:['旋转角度','°',.1],size:['尺寸','',1],apex:['顶角','°',.1],
   index:['折射率 n','',.001],disp:['色散 Δn','',.001],
   depth:['厚度','',1],curve:['曲率','%',1],fan:['发散角','°',.1],
@@ -75,9 +78,23 @@ function objectSection(o,scene) {
       ${slider(o,'fan')}${slider(o,'power')}
     </section>`;
   }
+  if(o.type==='light'){
+    rest+=`<section class="section"><h3>偏振与相位</h3>${slider(o,'pol')}${slider(o,'phase')}
+      ${checkMarkup('高斯光束','soft',o.soft,o.locked)}
+      ${o.soft?slider(o,'z')+slider(o,'tilt')+'<p class="note">发光宽度为 6σ。面外参数参与逆向设计的面阵复算。</p>':''}</section>`;
+  }
+  if(o.type==='thin')shape+=slider(o,'focal');
+  if(o.type==='slit')shape+=slider(o,'slits')+slider(o,'gap')+slider(o,'pitch')+
+    '<p class="note">缝宽大于间距时，开口会连在一起。切到「波动」观察衍射。</p>';
+  if(o.type==='polarizer')shape+=slider(o,'axis');
+  if(o.type==='retarder')shape+=slider(o,'axis','快轴方向')+slider(o,'delay')+
+    '<p class="note">90° 为四分之一波片，180° 为半波片。</p>';
   if(o.type==='sensor') {
     const hasCandidate=scene.objects.some(o=>!o.hidden && !o.locked && ['light','mirror','arc','splitter'].includes(o.type));
-    rest=`<section class="section"><h3>接收光谱 <small>390 – 720 nm</small></h3>
+    rest=(o.target?`<section class="section"><h3>面阵复算 <small id="spotScore"></small></h3>
+      <canvas id="spotRead" aria-label="根据光源和透镜重新计算的二维光斑"></canvas>
+      <p class="note" id="spotLabel"></p>
+      ${button('inverse','打开逆向设计','inverse',{show:true,cls:'secondary wide'})}</section>`:'')+`<section class="section"><h3>接收光谱 <small>390 – 720 nm</small></h3>
       <div class="metric"><strong id="readingPower">—</strong><small>接收占比</small></div>
       <div class="chart sensor-chart"><canvas id="spectrum" aria-label="按波长统计的接收能量"></canvas></div>
       <div class="data-list"><span>加权平均波长</span><b id="meanWave">—</b><span>峰值波长</span><b id="peakWave">—</b></div>
@@ -151,6 +168,7 @@ export function inspectorHTML(studio) {
   if(tab==='layers')return `<section class="section"><h3>场景元件 <small>${scene.objects.length} / 48</small></h3>${layerRows(scene,selected)}
     <p class="note">点名称编辑属性，锁定元件可避免误触。隐藏的元件不参与追迹。</p>
     ${button('new','新建空白光路','plus',{show:true,cls:'secondary wide'})}</section>`;
+  if(studio.mode==='wave')return studio.waves.panelHTML()+(obj?objectSection(obj,scene):'<section class="section">'+layerRows(scene,selected)+'</section>');
   if(obj) return objectSection(obj,scene);
   return `<section class="section">
     <h3>${escapeHTML(scene.name)}${button('rename','重命名','pen',{size:15})}</h3>

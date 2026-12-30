@@ -1,4 +1,11 @@
 const glyphs={
+  contrast:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',
+  wave:'<path d="M3 5q3 1 3 7t-3 7m5-16q5 3 5 9t-5 9M14 2q7 4 7 10t-7 10"/>',
+  inverse:'<circle cx="15" cy="12" r="7"/><circle cx="15" cy="12" r="2"/><path d="M15 2v3m0 14v3M2 12h9M6 8l-4 4 4 4"/>',
+  thin:'<path d="M12 2v20M8 6l4-4 4 4M8 18l4 4 4-4M2 12h6m8 0h6"/>',
+  slit:'<path d="M9 2h5v4H9zM9 9h5v6H9zM9 18h5v4H9zM2 7.5h4m-4 9h4m11-11q4 2 0 4m0 5q4 2 0 4"/>',
+  polarizer:'<circle cx="12" cy="12" r="9"/><path d="M6 18 18 6M5 13l8-8m-2 14 8-8"/>',
+  retarder:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 11V6l-2 2m2-2 2 2m6 5v5l-2-2m2 2 2-2M5 19 19 5"/>',
   holo:'<path d="M6 4v16M10 6v12M14 7v10M2 2v20M18 5v14m4-17v20"/><path d="M2 5q10 9 20 0M2 19q10-9 20 0" stroke-width="1"/>',
   eraser:'<path d="m3 14 11-11 7 7-11 11H8zM7 10l7 7m-3 4h10"/>',
   cursor:'<path d="m4.5 3.5 16 9.2-7 1.2-3.2 6.6z"/>',

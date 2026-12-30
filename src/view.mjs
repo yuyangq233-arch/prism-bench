@@ -169,6 +169,12 @@ export class Worktable {
     ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
     ctx.translate(this.left,this.top);ctx.scale(s,s);
     ctx.lineJoin='round';
+    if(st.mode==='wave'){
+      const x=st.waves.pos;
+      ctx.save();ctx.setLineDash([4/s,4/s]);linePath(ctx,x,0,x,HEIGHT,'#bfefffbb',1.2/s);
+      ctx.setLineDash([]);ctx.fillStyle='#bdefff';pathThrough(ctx,[[x-5/s,0],[x+5/s,0],[x,7/s]],true);ctx.fill();
+      ctx.restore();
+    }
     if(st.mode==='probe')probeOverlay(ctx,s,st.probe,st.path||[]);
     const active=st.object;
     if(st.tool==='select') {

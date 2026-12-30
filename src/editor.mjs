@@ -8,6 +8,8 @@ import { Worktable } from './view.mjs';
 import { inspectorHTML, refreshValues, setRangeFill, waveChart, updateMeters } from './inspector.mjs';
 import { connectInput } from './input.mjs';
 import { Dialogs } from './dialogs.mjs';
+import { WaveView } from './wave-view.mjs';
+import { InverseView, showSpotReading } from './inverse-view.mjs';
 import { Darkroom } from './darkroom.mjs';
 
 export const STORAGE='prism-bench:v1:draft';
@@ -25,7 +27,7 @@ function loadDraft(){
   }catch {}
   return {scene:presets[0].create(),selected:presets[0].select};
 }
-const probeKinds={refract:'折射',total:'全反射',mirror:'平面反射',arc:'曲面反射',stop:'遮挡',sensor:'到达探测屏',grating:'光栅',splitter:'分光镜',filter:'滤光片'};
+const probeKinds={thin:'会聚',slit:'狭缝板',polarizer:'偏振投影',retarder:'相位延迟',refract:'折射',total:'全反射',mirror:'平面反射',arc:'曲面反射',stop:'遮挡',sensor:'到达探测屏',grating:'光栅',splitter:'分光镜',filter:'滤光片'};
 export class Studio {
   constructor(){
     installShell();
@@ -47,6 +49,8 @@ export class Studio {
       software:location.hash==='#cpu'});
     this.table=new Worktable(this);
     this.dialogs=new Dialogs(this);
+    this.waves=new WaveView(this);
+    this.inverse=new InverseView(this);
     this.table.resize();
     this.resetEngine();this.panel();this.sync();
     connectInput(this);this.dialogs.connect();
@@ -106,20 +110,21 @@ export class Studio {
       localStorage.setItem(prefStorage,JSON.stringify({grid:this.grid,snap:this.snap,quality:this.quality}));
     }catch {$('#saveStatus').textContent='请在「项目」中另存到本机';}
   }
-  switchScene(scene,index=-1) {
+  switchScene(scene,index=-1,mode='field') {
     this.commit();this.begin();
     this.scene=scene;this.selected=scene.objects[index]?.id||null;
     this.mark=false;this.tab='properties';this.hover=null;this.probe.id=null;
     this.setTool('select');this.table.fit();
-    this.setMode('field',true);
+    this.setMode(mode,true);
     this.commit();this.save();
     document.body.classList.remove('drawer');
   }
   preset(index){
     const p=presets[index];if(!p)return;
-    this.switchScene(p.create(),p.select);
+    this.switchScene(p.create(),p.select,p.wave?'wave':'field');
   }
   resetEngine(){
+    if(this.mode==='wave')this.waves.schedule();
     this.engine.pulse=this.mode==='pulse'?this.pulse.time:-1;
     this.engine.reset(this.scene,this.quality);
     this.refreshProbe();
@@ -191,6 +196,8 @@ export class Studio {
     if($('#dispersion')&&this.object)waveChart($('#dispersion'),this.object);
     if($('#emission')&&this.object)waveChart($('#emission'),this.object);
     updateMeters(this);
+    if(this.mode==='wave')this.waves.read();
+    if($('#spotRead'))showSpotReading(this.scene);
   }
   select(id,mark=true,tab=true){
     this.commit();
@@ -247,7 +254,11 @@ export class Studio {
     else this.adjustObject();
   }
   setMode(mode,force=false) {
+    if(mode==='inverse'){
+      this.commit();this.inverse.open();return;
+    }
     if(this.mode===mode&&!force)return;
+    if(this.mode==='wave')this.waves.leave();
     if(mode==='holo'){
       this.commit();this.setTool('select');
       this.pulse.playing=false;cancelAnimationFrame(this.pulseFrame);
@@ -270,6 +281,7 @@ export class Studio {
   }
   modeBar(){
     const bar=$('#modebar');
+    if(this.mode==='wave'){this.waves.open();return;}
     bar.hidden=this.mode==='field';
     if(this.mode==='probe'){
       bar.innerHTML=`<label>波长<input aria-label="追迹波长" id="probeWave" class="spectral" type="range" min="390" max="720" step="1" value="${this.probe.nm}"></label><b id="probeValue">${this.probe.nm} nm</b>`;
@@ -301,6 +313,7 @@ export class Studio {
         const o=this.scene.objects.find(obj=>obj.id===e.id);
         let sub='';
         if(e.kind==='refract')sub=e.incidence.toFixed(2)+'° → '+e.refraction.toFixed(2)+'°';
+        else if(e.transmission!==undefined)sub='通过 '+(e.transmission*100).toFixed(1)+'%';
         else if(e.kind==='grating')sub=e.order+' 级';
         else if(e.incidence!==undefined)sub='入射 '+e.incidence.toFixed(2)+'°';
         else sub='光程 '+Math.round(e.nextOpl);
@@ -337,7 +350,11 @@ export class Studio {
     this.table.fit();this.table.paint();this.sync();
   }
   action(key,el){
+    if(key==='inverse'){this.setMode('inverse');return;}
     if(this.mode==='holo'){this.room.action(key);return;}
+    if(this.mode==='wave' && ['wavePng','export','cutCsv','line','waveHelp','followSensor'].includes(key)){
+      this.waves.action(key,el);return;
+    }
     const o=this.object,view=this.table;
     switch(key) {
       case 'undo':this.undo();break;

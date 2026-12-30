@@ -39,3 +39,12 @@ p{color:#8199a6;font-size:12px;letter-spacing:.09em;margin:14px 0 0}
 #info p{margin:0 0 13px}#download{color:var(--color);font-size:13px}
 @media(max-width:580px){header{padding-inline:20px}.brand{font-size:17px}.rack{gap:9px}footer{padding-bottom:max(36px,6vh)}h1{font-size:23px}}
 @media(max-height:520px){header{position:absolute;width:100%;z-index:1}body{grid-template-rows:minmax(0,1fr) auto}footer{padding:0 0 9px}h1,p{display:none}#info{height:36px}.rack{max-width:380px}}
+
+.card-depths,#eyeSlide{display:flex;align-items:center;justify-content:center;gap:12px;color:#9eb6c0;font-size:12px}
+.card-depths{margin:0 auto 12px}
+.card-depths button{width:29px;height:29px;border-radius:50%;border:1px solid #b6edf326;font:15px Georgia,serif}
+.card-depths button[aria-pressed=true]{color:var(--color);border-color:var(--color);background:color-mix(in srgb,var(--color) 9%,transparent)}
+#eyeSlide{margin-top:12px;font-size:11px;gap:12px}
+#cardEye{width:min(36vw,180px);accent-color:var(--color);height:13px}
+@media(max-width:490px){.buttons{gap:12px}.brand{gap:6px;letter-spacing:.12em}.brand svg{width:23px}header{padding-inline:14px}.buttons button{letter-spacing:0;font-size:11px}}
+@media(max-height:520px){.card-depths{position:fixed;right:14px;top:23vh;flex-direction:column;gap:4px}#eyeSlide{margin:3px 0}}

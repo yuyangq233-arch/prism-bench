@@ -1,0 +1,185 @@
+/* The six workspaces share the original command bar. */
+.modes button{min-width:76px}
+.modes button[data-mode=inverse] svg{color:#eed3a3}
+#popover{max-height:calc(100dvh - 20px);overflow:auto}
+body.in-wave .corner-info,body.in-wave #quickGallery,body.in-wave #quickEdit{display:none!important}
+#fieldMap{mix-blend-mode:screen;transition:opacity .16s}
+#waveAccess{position:absolute;top:19px;left:20px;z-index:2;max-width:calc(100% - 120px);pointer-events:none}
+#waveAccess .status{font-size:12px;color:#b6c8cf;text-shadow:0 2px 5px #040a0e}
+.wave-examples,.wave-lines{display:flex;align-items:center;gap:5px;max-width:100%;overflow:auto;scrollbar-width:none;padding:10px 0 4px}
+.wave-examples button,.wave-lines button{pointer-events:auto;background:#171e27e8;border:1px solid #343d48;padding:6px 10px;font-size:12px}
+.wave-examples button:hover,.wave-lines button:hover{background:#263244}
+.wave-examples button.active{border-color:#4f716b;background:#1e3c37}
+body.clean #waveAccess{display:none}
+body.in-wave #modebar{gap:11px;min-width:min(92%,480px);padding-block:7px}
+#modebar:has(#waveCut) label{flex:1;min-width:0}
+#modebar #cutLabel{min-width:56px;text-align:right}
+.wave-section .line-row{margin-top:11px}
+.wave-section .chart{margin-top:10px}
+.wave-section .chart canvas{height:107px}
+.wave-section select{font-size:12px;height:29px}
+.wave-section .line-row b,#waveGainText,#spotNm{font:13px var(--mono);color:#dfe9ef}
+.wave-gain,.wave-buttons,.wave-checks,.spot-tools,.spot-compare,.spot-foot,.spot-foot>div{display:flex;align-items:center;gap:8px}
+.wave-gain{margin-top:12px;color:var(--light);font-size:13px}
+.wave-gain input,.spot-tools input{flex:1;margin:0}
+.wave-gain b{min-width:46px;text-align:right}
+.wave-checks{justify-content:space-between;margin-top:12px}
+.wave-section .check-row{font-size:12px;margin:0;gap:7px}
+.wave-buttons{margin-top:13px}
+.wave-buttons button{font-size:12px;flex:1;min-width:0;padding:0 7px;height:32px;gap:5px}
+#propNote{font-size:11.5px}
+#waveAccess button{flex-shrink:0}
+#spotRead{display:block;width:100%;margin-top:13px;border-radius:10px}
+dialog.inverse-dialog{width:min(1030px,96vw)}
+.inverse-dialog .modal-body{padding-top:14px}
+.inverse-work{display:grid;grid-template-columns:1fr 1fr .94fr;gap:23px}
+.inverse-work>section{min-width:0}
+.inverse-work h3{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.inverse-work h3 small,#spotParams{font-size:12px;font-weight:400;color:var(--muted)}
+.spot-box,.layout-box{border:1px solid #34404d;background:#050a11;border-radius:12px;overflow:hidden;position:relative}
+.spot-box{aspect-ratio:1}
+.spot-box canvas,.layout-box canvas{display:block;width:100%}
+#spotTarget{cursor:crosshair;touch-action:none}
+#spotPrompt{position:absolute;inset:0;display:grid;text-align:center;place-items:center;font-size:13px;color:#a0b3c6;padding:12px}
+.spot-tools,.spot-compare{height:40px;margin-top:7px}
+.spot-tools{gap:4px}
+.spot-tools button{width:31px;height:31px;flex-shrink:0}
+.inverse-work .choice{margin-top:7px}
+.spot-compare{justify-content:space-between}
+.spot-compare button{font-size:12px;padding:5px 6px}
+#spotParams{margin:10px 0 14px;line-height:1.65}
+.spot-constraints .line-row{margin-top:12px}
+.spot-constraints select{width:96px;height:30px}
+.spot-stats{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);padding:0 5px}
+.spot-stats b{display:block;font:22px var(--mono);color:#dfedf8;letter-spacing:-.02em}
+#spotFit{color:var(--mint)}
+.spot-foot{justify-content:space-between;gap:20px;border-top:1px solid var(--border);margin-top:19px;padding-top:18px}
+.spot-foot .note{margin:0}
+.spot-foot .txt-btn{height:37px}
+@media(max-width:1300px){.modes button{min-width:68px}.modes button svg{width:16px}}
+@media(max-width:1100px){
+  .modes button{min-width:58px;gap:4px}
+  .top-right .sep{display:none}
+  .top-right .project-btn span{display:none}
+  .top-right .project-btn{padding-inline:7px}
+}
+@media(max-width:950px){
+  .modes button{min-width:52px}
+  .top .modes svg{display:none}
+  .inverse-work{gap:13px}
+  .spot-foot{gap:10px}
+  .spot-tools button{width:27px}
+}
+@media(max-width:780px){
+  .modes button{min-width:45px}
+  .top-right .export-btn span{display:none}
+  .export-btn{padding:0;min-width:34px}
+  .inverse-work{grid-template-columns:1fr 1fr;gap:18px}
+  .spot-constraints{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px 17px;align-items:center}
+  .spot-constraints h3{grid-column:1/-1;margin:0}
+  .spot-constraints .layout-box{grid-column:1;grid-row:2/6}
+  .spot-constraints .line-row{margin:0}
+  .spot-constraints #spotParams{grid-column:1/-1;grid-row:6;margin:0}
+  .spot-foot{flex-wrap:wrap}
+  .spot-foot>div{width:100%;justify-content:flex-end}
+}
+@media(max-width:720px){
+  .top .modes button{min-width:36px}
+  #waveAccess{left:13px;max-width:calc(100% - 115px);top:15px}
+  .wave-examples{padding-top:8px;max-width:calc(100vw - 26px);width:max-content;gap:5px}
+  .wave-examples button{padding:6px 8px;font-size:11px}
+  .in-wave #modebar{padding-inline:8px;gap:7px}
+  .in-wave #modebar .icon-btn{width:26px}
+}
+@media(max-width:560px){
+  .top{gap:5px;padding-inline:6px}
+  .top .modes button{min-width:30px;font-size:11.5px}
+  .top .history-btn[data-action=redo]{display:none}
+  .top-left .gallery-trigger{gap:0}
+  .gallery-trigger svg:first-child{display:none}
+  .top-right{gap:1px}
+  .top .icon-btn,.top .project-btn,.top .export-btn{width:28px;min-width:28px;margin-left:0}
+  .inverse-work{gap:10px}
+  .inverse-work h3{font-size:13px;flex-wrap:wrap;margin-bottom:9px}
+  .inverse-work h3 small{display:none}
+  .inverse-work .spot-constraints h3 small{display:inline}
+  .spot-tools{gap:1px}
+  .spot-tools button{width:24px}
+  .spot-compare button{font-size:11px;padding-inline:1px}
+  .spot-stats{font-size:10px;padding:0;gap:4px}
+  .spot-stats b{font-size:16px;margin-top:5px}
+  .spot-constraints{gap:8px 10px}
+  .spot-constraints .line-row{font-size:12px}
+  .spot-constraints select{width:70px;padding:0 3px;font-size:12px;height:27px}
+  .spot-foot>div{justify-content:stretch}
+  .spot-foot button{flex:1}
+  .spot-foot{margin-top:13px;padding-top:12px}
+  .inverse-dialog .modal-body{padding:11px 13px 16px}
+}
+@media(max-width:410px){.top .modes button{min-width:27px}.top .modes{gap:0}.gallery-trigger span{max-width:60px}}
+@media(max-width:352px){.top .modes button{min-width:26px}.top .gallery-trigger span{font-size:11px}.spot-compare svg{display:none}}
+
+/* Multiple object planes, all encoded in one phase-only pupil. */
+.layer-import,.depth-adjust .line-row,.layer-order,.art-project,.focus-stops{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.layer-import{margin-top:10px}
+.layer-import button{height:32px;font-size:12px;flex:1}
+#layerCountText,#layerZValue,.art-project,#metricLayer{font-size:12px;color:var(--muted)}
+#layerCountText{margin-left:5px}
+#layerZValue{font:12px var(--mono);color:#accdc9}
+.input-pane.receiving{outline:1px dashed var(--mint);outline-offset:-7px;background:#142827}
+#targetSelect{display:grid;grid-template-columns:repeat(auto-fit,minmax(28px,1fr));gap:5px}
+#targetSelect button{flex-direction:column;font:12px var(--mono);padding:5px 0;background:#0b0f15;border-radius:7px;gap:3px;min-width:0;border:1px solid var(--border)}
+#targetSelect button.active{border-color:var(--mint);color:var(--mint);background:#1e342f}
+#targetSelect canvas{display:block;width:min(87%,42px);aspect-ratio:1;mix-blend-mode:screen;opacity:.85}
+.depth-adjust .line-row{font-size:12px}
+.layer-order button,.art-project button{font-size:11.5px;color:#9aaabd;height:26px;padding-inline:5px;gap:6px}
+.layer-order button:hover,.art-project button:hover{color:var(--text)}
+.art-project{margin-top:10px;padding-top:12px;border-top:1px solid var(--border)}
+.art-project button{font-size:12px;flex:1;border:1px solid #ffffff0d;background:#20242c;height:31px}
+.focus-stops{margin:0 0 9px;padding:0 2px}
+.focus-stops button{background:#19212a;letter-spacing:.025em;border:1px solid #344051;color:#a9cadb;font:13px var(--mono);height:26px;flex:1;gap:7px}
+.focus-stops button.active{color:var(--mint);border-color:#507f76}
+.focus-stops small{font-size:10.5px;color:#91a3b5}
+#metricLayer:not(:empty){margin:13px 0 -4px;color:#bfdbc9}
+.drawing-tools{margin-bottom:12px}
+.drawing-tools .icon-btn{flex-shrink:0}
+.holo-panel .ink-frame{margin-top:7px}
+#stampForm{margin-top:11px}
+#eyeControls .holo-expose{margin-top:10px}
+#eyeControls .note{font-size:11px}
+.holo-panel .line-row select{max-width:64%}
+@media(max-height:820px) and (min-width:951px){
+  .holo-panel .section{padding-block:10px}
+  .layer-import{margin-top:6px}
+  #targetSelect{margin:7px 0}
+  #targetSelect button{padding-block:3px;flex-direction:row;gap:4px}
+  #targetSelect canvas{width:min(45%,28px)}
+  .ink-frame{width:min(100%,31vh);margin-inline:auto}
+  .holo-panel .note{margin-top:9px}
+  .holo-panel .art-project{margin-top:7px;padding-top:7px}
+  .drawing-tools{margin-block:8px}
+  .stamp-row canvas{max-width:36px}
+  .holo-panel .line-row+.line-row,.holo-panel .check-row{margin-top:7px}
+}
+@media(max-width:1040px) and (min-width:951px){.holo-panel .section{padding-inline:13px}.drawing-tools{gap:2px}}
+@media(max-width:600px){.focus-stops button small{display:none}}
+@media(min-width:374px) and (max-width:410px){.top .modes button{min-width:31px}.top .modes{gap:1px}}
+@media(max-width:350px){.top .modes button{min-width:29px}.top-left{max-width:55px}.top .modes{gap:0}}
+
+/* Keep both drawer switches tappable while either panel is open. */
+@media(max-width:950px){
+  #darkroom .holo-panel{top:calc(var(--bar) + 53px);height:calc(100% - var(--bar) - 53px);border-top:1px solid var(--border)}
+  #darkroom .holo-top{height:53px;padding-block:0}
+  #darkroom .holo-commands{flex-shrink:0}
+}
+#mobileSection{display:none}
+body.in-wave:not(.clean) .portrait:not(.magnified) #mobileSection{display:block;position:absolute;bottom:82px;left:16px;right:16px;border:1px solid #283341;background:#11161d;border-radius:12px;padding:10px 12px 5px;pointer-events:none}
+#mobileSection canvas{display:block;width:100%;height:clamp(65px,11vh,115px)}
+#mobileSection div{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#a4b3c6}
+#mobileSection b{font:12px var(--mono);color:var(--mint)}
+@media(max-height:745px){#mobileSection canvas{height:58px}}
+@media(max-width:370px){
+  .wave-examples{gap:4px}
+  .wave-examples button{padding-inline:6px;font-size:10.5px}
+  .holo-commands .txt-btn{gap:4px}
+}

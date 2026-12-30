@@ -1,4 +1,4 @@
-import { FourierGrid, PI2, cosPhase, sinPhase, focalStep } from './grid.mjs';
+import { FourierGrid, PI2, cosPhase, sinPhase, focalStep, planePositions } from './grid.mjs';
 
 function initialTarget(grid,input,z,seed) {
   const {length,shift}=grid;
@@ -16,16 +16,16 @@ function initialTarget(grid,input,z,seed) {
   return {amp,re,im,z,prop:grid.quadratic(z),input,history:[],last:null};
 }
 
-// Alternating amplitude projections. With two images each target is projected
+// Alternating amplitude projections. With multiple images each target is projected
 // back through its own quadratic phase, then the complex fields are averaged
 // before enforcing a single shared, quantised, constant-amplitude pupil.
 export class Hologram {
-  constructor(n,targets,levels=256,seed=216613626) {
+  constructor(n,targets,levels=256,seed=216613626,depths=null) {
     if(![2,4,8,16,32,64,128,256].includes(levels))throw new Error('相位级数无效');
-    if(![1,2].includes(targets.length))throw new Error('需要一个或两个目标平面');
+    this.depths=planePositions(targets.length,depths);
     this.grid=new FourierGrid(n);this.n=n;
     this.levels=levels;
-    this.layers=targets.map((input,i)=>initialTarget(this.grid,input,targets.length===1?0:(i?1:-1)*focalStep(n),seed+i*90335));
+    this.layers=targets.map((input,i)=>initialTarget(this.grid,input,this.depths[i]*focalStep(n),seed+i*90335));
     this.mask=new Uint8Array(n*n);
     this.accR=new Float32Array(n*n);this.accI=new Float32Array(n*n);
     this.iteration=0;
@@ -49,7 +49,7 @@ export class Hologram {
       const {amp,re,im,prop,input}=layer;
       grid.forward(mask,prop,re,im);
       let dot=0,inside=0,total=0;
-      const last=new Float32Array(length);
+      const last=layer.last||new Float32Array(length);
       for(let i=0;i<length;i++) {
         const at=shift[i],p=re[i]*re[i]+im[i]*im[i],m=Math.sqrt(p);
         last[at]=p;
@@ -63,7 +63,8 @@ export class Hologram {
     }
     this.iteration++;
   }
-  field(z){
+  field(z,eye=null){
+    if(eye!==null)return this.grid.reconstruct(this.mask,z,eye);
     const match=this.layers.find(layer=>Math.abs(layer.z-z)<1e-7);
     return match?.last||this.grid.reconstruct(this.mask,z);
   }
@@ -71,13 +72,13 @@ export class Hologram {
 
 // This worker protocol is also runnable on the main thread if workers are unavailable.
 export function createWaveProcessor(send) {
-  let job=null,grid=null,mask=null,token=0,stopAt=0,focus=0,timer=0,scheduled=false;
+  let job=null,grid=null,mask=null,token=0,stopAt=0,focus=0,eye=null,timer=0,scheduled=false;
   function report(full=true) {
     let intensity;
-    if(job)intensity=job.field(focus).slice();
-    else if(grid&&mask)intensity=grid.reconstruct(mask,focus);
+    if(job)intensity=job.field(focus,eye).slice();
+    else if(grid&&mask)intensity=grid.reconstruct(mask,focus,eye);
     else return;
-    const msg={token,focus,intensity,count:job?.iteration||0,done:!job||job.iteration>=stopAt};
+    const msg={token,focus,eye,intensity,count:job?.iteration||0,done:!job||job.iteration>=stopAt};
     const buffers=[intensity.buffer];
     if(full){
       msg.mask=(job?.mask||mask).slice();buffers.push(msg.mask.buffer);
@@ -103,17 +104,18 @@ export function createWaveProcessor(send) {
     try{
       if(data.cmd==='solve'){
         token=data.token;grid=mask=null;job=null;
-        job=new Hologram(data.n,data.targets,data.levels);
+        eye=data.eye??null;
+        job=new Hologram(data.n,data.targets,data.levels,undefined,data.depths);
         stopAt=data.iterations;focus=data.focus;timer=0;queue();
       }else if(data.cmd==='import'){
-        token=data.token;job=null;mask=data.mask;
+        token=data.token;job=null;mask=data.mask;eye=data.eye??null;
         grid=new FourierGrid(data.n);focus=data.focus;
         if(data.auto){
           const best=grid.bestFocus(mask),copy=mask.slice();focus=best.focus;
-          send({token,focus,mask:copy,intensity:best.field,count:0,done:true,auto:true,history:[]},[copy.buffer,best.field.buffer]);
+          send({token,focus,eye,mask:copy,intensity:best.field,count:0,done:true,auto:true,history:[]},[copy.buffer,best.field.buffer]);
         }else report();
       }else if(data.token===token && data.cmd==='focus'){
-        focus=data.focus;report(false);
+        focus=data.focus;eye=data.eye??null;report(false);
       }else if(data.token===token && data.cmd==='refine' && job){
         stopAt+=data.iterations;queue();
       }else if(data.cmd==='pause'){job=null;mask=grid=null;}

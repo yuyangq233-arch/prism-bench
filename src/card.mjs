@@ -1,9 +1,13 @@
+import { planePositions } from './grid.mjs';
+
 export function postcardData(mask,n,title,options={}){
   if(!(mask instanceof Uint8Array)||mask.length!==n*n||![128,256,512].includes(n))throw new Error('相位片数据不完整');
   let bytes='';
   for(let j=0;j<mask.length;j+=8192)bytes+=String.fromCharCode(...mask.subarray(j,j+8192));
   const {tint='ice',dual=true,raw=false,exposure=1,focus=dual?-1:0,radius=Math.SQRT1_2,pad=0}=options;
-  return {title:String(title||'').trim().slice(0,32)||'光笺',codes:btoa(bytes),n,tint,dual,raw,exposure,focus,radius,pad};
+  const depths=planePositions(options.depths?.length??(dual?2:1),options.depths);
+  const eye=Number.isFinite(options.eye)&&Math.abs(options.eye)<=1?options.eye:null;
+  return {depths,eye,title:String(title||'').trim().slice(0,32)||'光笺',codes:btoa(bytes),n,tint,dual,raw,exposure,focus,radius,pad};
 }
 // Preserve the complete drawing even when it reaches the edge or a corner.
 export function emptyBorder(arrays,n) {

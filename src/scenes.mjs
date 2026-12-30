@@ -1,7 +1,7 @@
 import { WIDTH, HEIGHT, MAX_OBJECTS, MAX_GLASS, isGlass, validPolygon, clamp, wrapAngle } from './geometry.mjs';
 
 export const names={
-  light:'光源', prism:'棱镜', lens:'透镜', drop:'玻璃球', block:'玻璃板', poly:'自由玻璃',
+  light:'光源', thin:'理想薄透镜', slit:'狭缝板', polarizer:'偏振片', retarder:'波片', prism:'棱镜', lens:'透镜', drop:'玻璃球', block:'玻璃板', poly:'自由玻璃',
   mirror:'平面镜', arc:'曲面镜', splitter:'分光镜', filter:'滤光片', grating:'光栅', stop:'遮光板', sensor:'探测屏'
 };
 export const materials=[
@@ -10,7 +10,9 @@ export const materials=[
 let serial=0;
 export function make(type,x,y,options={}) {
   const defaults={
-    light:{size:38,white:true,nm:532,power:100,fan:0},
+    light:{size:38,white:true,nm:532,power:100,fan:0,pol:0,phase:0,soft:false,z:0,tilt:0},
+    thin:{size:460,focal:640},slit:{size:1000,slits:2,gap:6,pitch:36},
+    polarizer:{size:600,axis:45},retarder:{size:600,axis:45,delay:90},
     prism:{size:360,apex:60}, lens:{size:340,depth:16,curve:31}, drop:{size:360},
     block:{size:300,depth:116},poly:{points:[[0,-140],[130,-40],[82,112],[-82,112],[-130,-40]]},
     mirror:{size:290,eff:98},arc:{size:390,curve:46,eff:98},
@@ -23,6 +25,8 @@ export function make(type,x,y,options={}) {
   return {type,id:'o'+(++serial),x,y,angle:0,hidden:false,locked:false,...glass,...defaults[type],...options};
 }
 export const range={
+  focal:[36,4000],pol:[-90,90],phase:[-180,180],axis:[-90,90],delay:[0,360],
+  slits:[1,7],gap:[1,240],pitch:[2,420],z:[-800,800],tilt:[-45,45],
   size:[18,1280], depth:[2,640], curve:[-96,96], apex:[12,140],
   nm:[390,720], power:[1,500], fan:[0,360], index:[1.01,2.5],disp:[0,.4],
   eff:[0,100],ratio:[0,100],lines:[50,1800],orders:[1,4],zero:[0,100],band:[1,330]
@@ -49,6 +53,8 @@ export function validate(raw) {
     const o=make(input.type,0,0);
     for (const k of Object.keys(o)) {
       if (k==='id'||k==='type') continue;
+      // New source attributes are optional in version 1 projects.
+      if (input.type==='light' && ['pol','phase','soft','z','tilt'].includes(k) && !Object.hasOwn(input,k)) continue;
       if (k==='points') {
         if (!validPolygon(input.points)) throw new Error('自由玻璃轮廓无效');
         o.points=input.points.map(p=>p.slice());
@@ -57,8 +63,13 @@ export function validate(raw) {
         o[k]=input[k];
       } else {
         o[k]=number(input[k],...limits(o,k));
+        if (k==='slits' && !Number.isInteger(o[k])) throw new Error('狭缝数有误');
         if (k==='orders' && !Number.isInteger(o[k])) throw new Error('光栅级次有误');
       }
+    }
+    if(o.type==='sensor' && input.target!==undefined) {
+      if(!Array.isArray(input.target)||input.target.length!==4096||input.target.some(v=>!Number.isInteger(v)||v<0||v>255))throw new Error('目标光斑数据有误');
+      o.target=input.target.slice();
     }
     return o;
   });
@@ -158,5 +169,39 @@ export const presets=[
       make('filter',1115,504,{nm:620,band:62}),
       make('sensor',1410,365,{size:604})
     ],{exposure:1.12})
+  },
+  {
+    name:'双缝干涉', tag:'调节缝距，测量屏上条纹间距',select:1,wave:true,
+    create:()=>sceneOf('双缝干涉',[
+      mono(96,500,0,550,250,0,140),
+      make('slit',374,500,{slits:2,pitch:34,gap:5}),
+      make('sensor',1490,500,{size:780})
+    ])
+  },
+  {
+    name:'偏振擦除',tag:'正交双缝经过检偏片后重现条纹',select:4,wave:true,
+    create:()=>sceneOf('偏振擦除',[
+      make('light',96,500,{nm:550,white:false,size:240,pol:45,power:120}),
+      make('slit',374,500,{pitch:34,gap:5}),
+      make('polarizer',374.1,250,{size:499.9,axis:0}),
+      make('polarizer',374.1,750,{size:499.9,axis:90}),
+      make('polarizer',1030,500,{size:1000,axis:45}),
+      make('sensor',1490,500,{size:780})
+    ])
+  },
+  {
+    name:'衍射聚焦',tag:'聚焦光束与焦点附近的旁瓣',select:1,wave:true,
+    create:()=>sceneOf('衍射聚焦',[
+      mono(105,500,0,620,134,0,120),make('thin',490,500,{focal:690,size:370}),
+      make('sensor',1410,500,{size:740})
+    ])
+  },
+  {
+    name:'四分之一波片',tag:'从线偏振到圆偏振，再通过检偏片',select:1,wave:true,
+    create:()=>sceneOf('四分之一波片',[
+      mono(110,500,0,490,165,0,105),make('retarder',493,500,{size:670,axis:45,delay:90}),
+      make('polarizer',1020,500,{size:900,axis:90}),
+      make('sensor',1460,500,{size:780})
+    ])
   }
 ];
